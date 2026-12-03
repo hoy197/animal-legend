@@ -211,7 +211,9 @@ button{font-family:inherit;cursor:pointer;border:none}
 .tourRound{font-weight:900;font-size:18px;margin:2px 0 4px}.tourRound small{display:block;font-size:12.5px;color:var(--sub);font-weight:600;margin-top:3px}
 .qSec{font-weight:800;font-size:14px;text-align:left;margin:14px 2px 2px}
 .qItem .qIco{font-size:22px;margin-right:6px;vertical-align:-3px}
-#attPop{position:fixed;inset:0;z-index:75;background:rgba(15,20,18,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+#updBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:90;background:#2f8a52;color:#fff;font-weight:800;font-size:14px;padding:9px 16px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap}
+#updBar.hidden{display:none}
+#attPop,#bakPop{position:fixed;inset:0;z-index:75;background:rgba(15,20,18,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 .attIn{position:relative;background:linear-gradient(180deg,#fffdf6,#fff);border-radius:24px;padding:22px 16px 16px;width:100%;max-width:390px;box-shadow:0 14px 40px rgba(0,0,0,.28);text-align:center}
 .attT{font-weight:900;font-size:20px}.attS{font-size:12.5px;color:var(--sub);margin:4px 0 12px}
 .attGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -450,6 +452,8 @@ button{font-family:inherit;cursor:pointer;border:none}
   <div id="boBtns" class="hidden"><button id="boMore" class="big" style="margin-top:14px">하나 더 열기</button><button id="boOk" class="ghost">확인</button></div>
 </div></div>
 <div id="toast"></div>
+<div id="bakPop" class="hidden"><div class="attIn"><div class="attT">📦 기록 백업하기</div><div class="attS" style="margin:8px 0 14px;line-height:1.5">앱을 지우거나 폰을 바꾸면 기록이 사라질 수 있어요.<br>저장 코드를 복사해서 메모장 같은 곳에 보관해 두세요.</div><button class="big" id="bakCopy">저장 코드 복사</button><div class="row2" style="margin-top:8px"><button class="ghost" id="bakFile">파일로 저장</button><button class="ghost" id="bakLater">나중에</button></div></div></div>
+<div id="updBar" class="hidden">🔄 새 버전이 있어요! 눌러서 업데이트</div>
 <div id="attPop" class="hidden"><div class="attIn"><button class="bxPopX" id="attX">✕</button><div class="attT">📅 출석 보상</div><div class="attS" id="attS"></div><div id="attGrid" class="attGrid"></div><button class="big" id="attGo">오늘 보상 받기</button></div></div>
 <div id="rkUp" class="hidden"><canvas id="rkCv"></canvas><div class="ruBox"><div class="ruTop" id="ruTopT">RANK UP</div><div id="ruEm"></div><div id="ruT"></div><div id="ruS"></div><div id="ruTap">화면을 터치하면 닫혀요</div></div></div>
 <div id="tutBox" class="hidden"><div id="tutTxt"></div><div id="tutProg"></div><button id="tutSkip">건너뛰기</button></div>
@@ -524,6 +528,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 <script>
 (()=>{
 const DEV=false;
+const BUILD=171;
 const $=id=>document.getElementById(id);
 const r1=v=>Math.round(v*10)/10;
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -4771,6 +4776,23 @@ $('svFile').onclick=async()=>{const c=await makeSave(),d=new Date(),fn=`animal_l
   if(DLNS){try{await DLNS.save({filename:fn,data:c});toast('저장 파일을 내려받았어요');}catch(e){toast('저장이 취소됐어요. 저장 코드 복사를 이용해 주세요');}return;}
   if(window.claude){toast('여기서는 파일 저장이 안 돼요. 저장 코드 복사를 이용해 주세요');return;}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/plain'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();toast('저장 파일을 내려받았어요');};
+// ── 앱 버전 전용: 업데이트 알림 · 백업 안내 ──
+const IS_APP=!window.claude;
+const bakMark=()=>{try{localStorage.setItem('alBak',String(Date.now()));}catch(e){}};
+{const _m=$('svMake').onclick,_f=$('svFile').onclick;$('svMake').onclick=async()=>{await _m();bakMark();};$('svFile').onclick=async()=>{await _f();bakMark();};}
+$('bakCopy').onclick=async()=>{const c=await makeSave();try{await navigator.clipboard.writeText(c);toast('복사했어요! 메모장에 붙여 넣어 두세요');bakMark();$('bakPop').classList.add('hidden');}catch(e){toast('복사가 안 돼요. 설정에서 저장 코드를 만들어 주세요');}};
+$('bakFile').onclick=async()=>{await $('svFile').onclick();$('bakPop').classList.add('hidden');};
+$('bakLater').onclick=()=>{try{localStorage.setItem('alBakAsk',String(Date.now()));}catch(e){}$('bakPop').classList.add('hidden');};
+function bakCheck(){if(!IS_APP||DEV||state!=='home')return;if(!$('attPop').classList.contains('hidden')){setTimeout(bakCheck,4000);return;}
+  const g=k=>{try{return +localStorage.getItem(k)||0;}catch(e){return 0;}},now=Date.now(),D=864e5;
+  if(!g('alBak')&&!g('alFirst')){try{localStorage.setItem('alFirst',String(now));}catch(e){}return;}
+  const base=Math.max(g('alBak'),g('alFirst'));if(now-base<7*D||now-g('alBakAsk')<3*D)return;
+  if((UL.owned||[]).length<2&&!(RK&&RK.tro))return;$('bakPop').classList.remove('hidden');}
+function updCheck(){if(!IS_APP||!navigator.onLine||!/^https?:/.test(location.protocol))return;
+  fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=/const BUILD=(\d+);/.exec(t||'');if(m&&+m[1]>BUILD)$('updBar').classList.remove('hidden');}).catch(()=>{});}
+$('updBar').onclick=()=>location.reload();
+if(IS_APP){try{const pb=+localStorage.getItem('alBuild')||0;if(pb&&pb<BUILD)setTimeout(()=>toast('✨ 새 버전으로 업데이트됐어요!'),1800);localStorage.setItem('alBuild',String(BUILD));}catch(e){}
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck();});setInterval(updCheck,10*60*1000);setTimeout(updCheck,8000);}
 const doLoad=async code=>{try{await loadSave(code);toast('불러왔어요! 다시 시작할게요');setTimeout(()=>location.reload(),700);}catch(e){toast('올바른 저장 코드가 아니에요');}};
 $('ldGo').onclick=()=>doLoad($('ldCode').value);
 $('ldFileBtn').onclick=()=>$('ldFile').click();
@@ -5593,7 +5615,7 @@ function showTro(r){const rk=rankOf(r.to);let h=`<div class="trD ${r.real>0?'up'
   else if(r.guard)h+=`<div class="trMsg" style="color:#e08a1e">⚠️ ${3-r.fl}번 더 지면 강등돼요</div>`;
   {const n=claimable().length;if(n)h+=`<div class="trMsg" style="color:#e8a400">🎁 트로피 보상 ${n}개를 받을 수 있어요!</div>`;}
   $('resTro').innerHTML=h;if(r.promoted)setTimeout(()=>SFX.win(),700);}
-function goHome(){TOUR=null;if(NET)netLeave();if(!owns(myType))myType=UL.owned[0]||'dog';buildAudio();showSceneTag();state='home';me=cpu=null;cam.init=false;$('homeRec').textContent=DEV?'🛠 개발자 버전':'';const cl=claimable().length;{const r=rankOf(RK.rank);$('homeRank').innerHTML=`${emImg(RK.rank,34)}<span class="rcT"><b style="color:${r.c}">${r.n}</b><span>🏆 ${RK.tro}</span></span>${cl?`<b class="dot">${cl}</b>`:''}<span class="rcA">›</span>`;}
+function goHome(){setTimeout(()=>{try{bakCheck();}catch(e){}},2500);TOUR=null;if(NET)netLeave();if(!owns(myType))myType=UL.owned[0]||'dog';buildAudio();showSceneTag();state='home';me=cpu=null;cam.init=false;$('homeRec').textContent=DEV?'🛠 개발자 버전':'';const cl=claimable().length;{const r=rankOf(RK.rank);$('homeRank').innerHTML=`${emImg(RK.rank,34)}<span class="rcT"><b style="color:${r.c}">${r.n}</b><span>🏆 ${RK.tro}</span></span>${cl?`<b class="dot">${cl}</b>`:''}<span class="rcA">›</span>`;}
   $('homeCoin').textContent='🪙 '+UL.coins;$('homeGem').textContent='💎 '+UL.gems;
   {const qc=allReady();$('questCnt').textContent=qc||'';$('questCnt').classList.toggle('hidden',!qc);}
   const bc=UL.nb+UL.sb+UL.kb;$('boxCnt').textContent=bc?(bc>99?'99+':bc):'';$('boxCnt').classList.toggle('hidden',!bc);

@@ -1,6 +1,6 @@
 // 동물 전설 오프라인 캐시
 // 게임을 업데이트할 때마다 아래 버전 숫자를 하나 올려 주세요 (예: v2 → v3)
-const VERSION = 'animal-legend-v3';
+const VERSION = 'animal-legend-v4';
 const CORE = ['./', './index.html', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './maskable-512.png', './apple-touch-icon.png'];
 
@@ -19,7 +19,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   // 게임 페이지: 인터넷이 되면 최신 버전, 안 되면 저장된 버전
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(res => {
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => {
       const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return res;
     }).catch(() => caches.match('./index.html')));
     return;
