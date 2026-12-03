@@ -1,0 +1,17 @@
+{
+  "name": "동물 전설 Animal Legend",
+  "short_name": "동물 전설",
+  "description": "귀여운 동물들의 배틀 게임! 1:1 대결, 팀전, 야생, 보스전, 토너먼트, 언덕의 왕, 서바이벌",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef1ec",
+  "theme_color": "#8e1a22",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
