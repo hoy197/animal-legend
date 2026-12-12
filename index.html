@@ -577,7 +577,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 <script>
 (()=>{
 const DEV=false;
-const BUILD=235;
+const BUILD=236;
 const $=id=>document.getElementById(id);
 const r1=v=>Math.round(v*10)/10;
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -5576,11 +5576,15 @@ $('svFile').onclick=async()=>{const c=await makeSave(),d=new Date(),fn=`animal_l
 function oriGet(){try{return localStorage.getItem('alOri')||'auto';}catch(e){return 'auto';}}
 function oriApply(v,loud){document.querySelectorAll('.oriB').forEach(b=>b.classList.toggle('on',b.dataset.o===v));
   const so=screen.orientation;if(!so)return;
-  if(v==='auto'){try{so.unlock&&so.unlock();}catch(e){}return;}
+  if(v==='auto'){
+    // 설치한 앱(standalone)에서는 예전 manifest의 세로 고정이 남아 있을 수 있어서, 'any'로 직접 풀어 줘요
+    const sa=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
+    if(sa&&so.lock){so.lock('any').catch(()=>{try{so.unlock&&so.unlock();}catch(e){}});}else{try{so.unlock&&so.unlock();}catch(e){}}return;}
   if(!so.lock){if(loud)toast('이 화면에서는 고정이 안 돼요. 폰을 돌려서 써 주세요');return;}
   so.lock(v).catch(()=>{if(loud)toast('이 화면에서는 고정이 안 돼요. 폰을 돌려서 써 주세요');});}
 document.querySelectorAll('.oriB').forEach(b=>b.onclick=()=>{try{localStorage.setItem('alOri',b.dataset.o);}catch(e){}oriApply(b.dataset.o,true);});
 oriApply(oriGet(),false);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)oriApply(oriGet(),false);});
 // ── 앱 버전 전용: 업데이트 알림 · 백업 안내 ──
 const IS_APP=!window.claude;
 const bakMark=()=>{try{localStorage.setItem('alBak',String(Date.now()));}catch(e){}};
