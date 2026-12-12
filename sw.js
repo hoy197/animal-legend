@@ -1,6 +1,6 @@
 // 동물 전설 오프라인 캐시
 // 게임을 업데이트할 때마다 아래 버전 숫자를 하나 올려 주세요 (예: v2 → v3)
-const VERSION = 'animal-legend-v4';
+const VERSION = 'animal-legend-v6';
 const CORE = ['./', './index.html', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './maskable-512.png', './apple-touch-icon.png'];
 
